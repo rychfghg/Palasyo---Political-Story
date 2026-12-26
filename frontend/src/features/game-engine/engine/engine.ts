@@ -762,7 +762,7 @@ function diff(before: ReturnType<typeof snapshot>, s: CampaignState): Delta[] {
   const out: Delta[] = [];
   const e = s.economy!;
   if (Math.abs(e.treasury - before.e.treasury) >= 0.5) out.push({ label: 'Treasury', value: `${e.treasury > before.e.treasury ? '+' : ''}${peso(e.treasury - before.e.treasury)}`, good: e.treasury > before.e.treasury });
-  if (Math.abs(e.debt - before.e.debt) >= 0.5) out.push({ label: 'Debt', value: `+${peso(e.debt - before.e.debt)}`, good: false });
+  if (Math.abs(e.debt - before.e.debt) >= 0.5) out.push({ label: 'Debt', value: `${e.debt > before.e.debt ? '+' : ''}${peso(e.debt - before.e.debt)}`, good: e.debt < before.e.debt });
   for (const [k, meta] of Object.entries(ECONOMY_LABELS)) {
     const a = k === 'growth' ? before.e.growth ?? 5.6 : before.e[k as 'approval'];
     const b = k === 'growth' ? e.growth ?? 5.6 : e[k as 'approval'];
