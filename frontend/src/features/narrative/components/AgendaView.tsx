@@ -9,6 +9,7 @@ import { CHAPTER_1_SUBTITLE, CHAPTER_1_TITLE } from '@/data/story/chapter1';
 import { peso } from '@/features/economy/utils/finance';
 import type { CampaignState, EventReport } from '@/features/game-engine/types/campaign';
 import type { EventCategory, PoliticsKey } from '@/features/narrative/types/event';
+import { ActionsMenu } from '@/features/actions/components/ActionsMenu';
 import { ChapterEnd } from './ChapterEnd';
 import { NationPulse } from './ClimatePanel';
 import { Modal } from '@/shared/components/ui/Modal';
@@ -289,6 +290,7 @@ export function AgendaView() {
   const dismissReport = useGameStore((x) => x.dismissReport);
   const bar = useRef<HTMLElement>(null);
   const [showVitals, setShowVitals] = useState(false);
+  const [showActions, setShowActions] = useState(false);
   // Which matter is open in the pop-up, and which side panel is showing.
   const [open, setOpen] = useState<string | null>(null);
   const [side, setSide] = useState<SideTab | null>(null);
@@ -330,7 +332,10 @@ export function AgendaView() {
             <b>{s.queue.length}</b>
             <small>{s.queue.length === 1 ? 'matter on the map' : 'matters on the map'}</small>
           </div>
-          <button className="btn btn--ghost btn--small btn--light" onClick={() => setShowVitals(true)}>Vital signs</button>
+          <div className="desk__buttons">
+            <button className="btn btn--primary btn--small" onClick={() => setShowActions(true)}>Take action</button>
+            <button className="btn btn--ghost btn--small btn--light" onClick={() => setShowVitals(true)}>Vital signs</button>
+          </div>
         </header>
 
         <div className="desk__stage">
@@ -382,6 +387,7 @@ export function AgendaView() {
           </ErrorBoundary>
         </Modal>
       )}
+      {showActions && <ErrorBoundary kind="popup" onDismiss={() => setShowActions(false)}><ActionsMenu onClose={() => setShowActions(false)} /></ErrorBoundary>}
       {showVitals && (
         <Modal title="Vital signs of the nation" onClose={() => setShowVitals(false)}>
           <ErrorBoundary><NationPulse /></ErrorBoundary>

@@ -1,0 +1,21 @@
+/* ─── Presidential actions menu ─── */
+.actions-modal { width: min(760px, 100%); scrollbar-width: thin; scrollbar-color: rgba(214, 178, 94, 0.4) transparent; }
+.actions-modal__price { margin-bottom: 14px; color: var(--text-dim); font-size: 14px; }
+.actions-modal__price b { color: var(--gold); }
+.actions-modal__body { margin-bottom: 12px; line-height: 1.6; }
+.actions-modal .choices { margin: 0 0 14px; }
+.actions-modal .choice:disabled { opacity: 1; cursor: not-allowed; transform: none; }
+.actions-group { margin-bottom: 16px; }
+.action { display: grid; gap: 3px; width: 100%; margin-bottom: 8px; padding: 12px 14px; text-align: left; border-radius: 10px; border: 1px solid rgba(214, 178, 94, 0.3); background: rgba(255, 255, 255, 0.04); color: var(--text-light); }
+.action:hover:not(:disabled), .action:focus-visible { border-color: var(--gold); background: rgba(214, 178, 94, 0.12); }
+.action:disabled { opacity: 1; cursor: not-allowed; border-color: rgba(255, 255, 255, 0.12); }
+.action b { font-size: 16px; }
+.action span { font-size: 13.5px; color: var(--text-dim); }
+.action small { font-size: 12.5px; color: var(--gold); }
+.action.is-locked b { color: var(--text-dim); }
+.actions-modal .action__lock { color: #f0a99b; }
+.desk__buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 640px) {
+  .desk__bar { flex-wrap: wrap; row-gap: 8px; }
+  .desk__bar .desk__chapter { flex: 1 1 100%; }
+}

@@ -189,8 +189,24 @@ export interface DraftSpec {
   knobs: { id: string; label: string; options: { label: string; note: string; appeal: number; senateAppeal?: number; effects: Effects }[] }[];
 }
 
+export type ActionGroup = 'powers' | 'people' | 'public' | 'security' | 'foreign';
+
+/** Makes an event something the President chooses to do from the actions menu, instead of a matter that arrives. */
+export interface ActionSpec {
+  group: ActionGroup;
+  /** One line for the menu. */
+  summary: string;
+  /** Political capital it uses up. */
+  capital: number;
+  /** Months before it can be used again. */
+  wait: number;
+  /** What must be true first, and what to tell the player when it is not. */
+  needs?: { when: Condition; why: string }[];
+}
+
 export interface StoryEvent {
   id: string;
+  action?: ActionSpec;
   /** Opens the drafting table instead of plain choices. */
   draft?: DraftSpec;
   /** A range of months; each save picks its own month in the range, so every playthrough is shuffled. */
