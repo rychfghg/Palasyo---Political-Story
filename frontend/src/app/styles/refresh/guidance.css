@@ -14,8 +14,15 @@
 @media (max-width: 700px) { .stat-timeline { columns: 1; } }
 
 /* ─── Header tooltips & tutorial ─── */
+/* The explanations hang over the page below, so the header sits above it (pop-ups are higher still). */
+.office__top { z-index: 10; }
 .hud__stat[data-tip] { position: relative; cursor: help; }
 .hud__stat[data-tip]:hover::after, .hud__stat[data-tip]:focus::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 0; z-index: 40; width: 240px; padding: 10px 12px; border-radius: 10px; background: #0b121b; border: 1px solid rgba(214, 178, 94, 0.5); color: #e8e2d4; font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.45; white-space: normal; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5); pointer-events: none; }
+/* On phones the explanation spans the screen under the header, so none of it runs off the edge. */
+@media (max-width: 700px) {
+  .hud__stat[data-tip] { position: static; backdrop-filter: none; }
+  .hud__stat[data-tip]:hover::after, .hud__stat[data-tip]:focus::after { left: 0; right: 0; width: auto; }
+}
 .modal.tutorial-modal { width: min(620px, 100%); }
 .tutorial { display: grid; grid-template-columns: 70px 1fr; gap: 16px; align-items: start; margin-bottom: 14px; }
 .tutorial__icon { font-size: 52px; text-align: center; }
