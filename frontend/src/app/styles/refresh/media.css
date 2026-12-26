@@ -57,6 +57,8 @@
 .save-slot__info b { color: #f4ecd8; }
 .save-slot__info small { font-size: 11px; }
 .save-slot__actions { display: flex; gap: 4px; }
+.save-slot__confirm { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.save-slot__confirm p { margin: 0; flex: 1 1 200px; color: #f6d3c9; }
 .menu__slots { position: relative; z-index: 2; max-width: 520px; margin-top: 18px; padding: 14px; border-radius: 14px; background: rgba(10, 17, 25, 0.75); border: 1px solid rgba(214, 178, 94, 0.25); backdrop-filter: blur(6px); }
 .menu__slots h3 { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
 .difficulty { border: 0; padding: 0; margin: 12px 0; }
