@@ -231,6 +231,8 @@ export const POLITICS_2: StoryEvent[] = [
   {
     id: 'the_reckoning', month: 71, priority: 10, category: 'court', title: 'Pagkatapos ng Tanghali ng Hunyo 30', location: 'Your home, July 2033',
     special: 'reckoning',
+    // First the keys change hands, then the lawyers call.
+    when: [{ resolved: 'hd_handover' }],
     body: ['At noon on June 30, 2033, your successor takes the oath. Presidential immunity ends with your term.', 'Weeks later, your lawyer calls.'],
     variants: [
       { when: [{ flag: 'own_race', is: 'won' }, { flag: 'post_plan', is: 'senate' }], text: 'You are no longer President — but you are Senator-elect. Your oath is set for the opening of the new Congress.' },
@@ -239,6 +241,8 @@ export const POLITICS_2: StoryEvent[] = [
       { when: [{ none: [{ flag: 'own_race' }] }], text: 'You are a private citizen now.' },
       { when: [{ flag: 'successor_won' }], text: 'Your own candidate is in the Palasyo. That should make you safe. Should.' },
       { when: [{ flag: 'successor_won', is: false }], text: 'The opposition holds the Palasyo — and the Justice Department, and the prosecutors.' },
+      { when: [{ flag: 'handover', is: 'hidden' }], text: 'The new government has found what you did not mention in the handover. They want to know what else you left out.' },
+      { when: [{ any: [{ flag: 'handover', is: 'books' }, { flag: 'handover', is: 'honest' }] }], text: 'There were few surprises for the new government. You had told them most of it yourself.' },
     ],
     choices: [
       { id: 'rk_trial', label: 'Face the charges in court', description: 'Trust your lawyers — and the truth.', when: [{ outcome: true }], outcome: 'The trial lasts eighteen months. You attend every hearing.', effects: { verdict: { severity: 1, onConvict: guiltyTrial, onAcquit: { flags: { final_fate: 'acquitted' } } } } },

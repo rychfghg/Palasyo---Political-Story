@@ -11,7 +11,7 @@ import type { Choice, Condition, CourtCase, Effects, Politics, PoliticsKey, Stat
 import type { Stance } from '../types/government';
 import type { Asset, CampaignState, YearBook, Delta, EventReport, MidtermResult, MonthReport, VoteReport } from '../types/campaign';
 import { seededRandom } from '../utils/random';
-import { CHAPTER_LAST_MONTH, fiscalYear, monthLabel } from './calendar';
+import { CHAPTER_LAST_MONTH, fiscalYear, monthLabel, daysLeft } from './calendar';
 import { messagesTick, promisesTick } from './extras';
 import { achievementsTick } from './legacy';
 import { crisisClock, governorFactor, localElections, needsApproval, needsTick, shiftGovernor, shiftNeeds, shiftRelations } from './world';
@@ -110,6 +110,7 @@ export function tokens(s: CampaignState): Record<string, string> {
     jbc1p: String(s.flags.jbc1p ?? 'Moderate'),
     successor: fillName(s, s.flags.successor_name, 'the administration candidate'),
     opponent: fillName(s, s.flags.opposition_candidate, String(s.flags.rival_name ?? 'the opposition candidate')),
+    nextPresident: s.flags.successor_won === true ? fillName(s, s.flags.successor_name, 'the administration candidate') : fillName(s, s.flags.opposition_candidate, String(s.flags.rival_name ?? 'the opposition candidate')),
     rivalParty: getParty(String(s.flags.rival_party ?? ''))?.abbreviation ?? 'the opposition',
   };
   for (const post of CABINET_POSTS) {
@@ -958,6 +959,12 @@ export function monthTick(s: CampaignState): MonthReport {
     media: p.media + (40 - p.media) * 0.04,
     capital: clamp(p.capital + (s.economy.approval - 50) * 0.04, 0, 100),
   };
+
+  // In the last hundred days, allies start looking to the next President.
+  if (daysLeft(s.month) !== null) {
+    s.politics = { ...s.politics, capital: clamp(s.politics.capital - 6, 0, 100) };
+    notes.push('Your influence is fading: allies are already looking to the next President.');
+  }
 
   centralBankTick(s, notes, deficitBorrow);
   societyTick(s, notes);
