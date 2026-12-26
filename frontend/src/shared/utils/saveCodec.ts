@@ -64,6 +64,39 @@ export function readSave(key: string): string | null {
   }
 }
 
+const damagedKey = (key: string) => `${key}-damaged`;
+/** The raw text of a save that could not be read when the game started, if there was one. */
+let damaged: { raw: string; copied: boolean } | null = null;
+export const damagedSave = () => damaged;
+
+/**
+ * Reads a save for the game to start from. A save that cannot be read is copied aside before the
+ * next autosave writes over it, and remembered so the player can be told.
+ */
+function loadSave(key: string): string | null {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(key);
+  } catch {
+    return null; // storage unavailable
+  }
+  if (raw === null) return null;
+  try {
+    const text = decompress(raw);
+    if (!JSON.parse(text)?.state) throw new Error('Not a game save');
+    return text;
+  } catch {
+    damaged = { raw, copied: false };
+    try {
+      localStorage.setItem(damagedKey(key), raw);
+      damaged.copied = true;
+    } catch {
+      /* storage is full: the copy in memory can still be downloaded */
+    }
+    return null;
+  }
+}
+
 /** Shrinks the heaviest history if the browser refuses to store a save. */
 function trimSave(json: string, hard: boolean): string {
   try {
@@ -83,7 +116,7 @@ function trimSave(json: string, hard: boolean): string {
 
 /** Storage for the game store: compressed, with trimming and a warning if saving still fails. */
 export const compressedStorage = {
-  getItem: (key: string) => readSave(key),
+  getItem: (key: string) => loadSave(key),
   setItem: (key: string, value: string) => {
     for (const attempt of [0, 1, 2]) {
       try {
