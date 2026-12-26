@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { arrowFor, pinIsVisible } from '../utils/arrows';
 import { COS, ORIGIN_Y, PERSPECTIVE, project, TILT, unproject } from '../utils/tilt';
 
 const MIN = 0.5;
 const MAX = 6;
-const EDGE = 34; // how far from the border an off-screen arrow sits, px
 
 export interface PanTarget {
   id: string;
@@ -17,12 +17,14 @@ export interface PanTarget {
 /**
  * Lets the player drag the map around and zoom with the mouse wheel, a pinch, or the buttons.
  * A drag never counts as a click, so pins only open when tapped without moving.
- * Matters outside the view get an arrow on the edge of the map; clicking it glides there.
+ * Matters outside the view, or behind the bar in `cover`, get an arrow on the edge of the map; clicking it glides there.
  * The child is a square 1000×1000-unit map as wide as this box, centered in it.
  */
-export function PanZoom({ children, targets = [], onTarget }: { children: ReactNode; targets?: PanTarget[]; onTarget?: (id: string) => void }) {
+export function PanZoom({ children, targets = [], onTarget, cover }: { children: ReactNode; targets?: PanTarget[]; onTarget?: (id: string) => void; cover?: RefObject<HTMLElement | null> }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 1000, h: 600 });
+  // The part of the top-left corner hidden by the bar that floats over the map.
+  const [bar, setBar] = useState({ right: 0, bottom: 0 });
   const [view, setView] = useState({ x: 0, y: 0, k: 1 });
   const [glide, setGlide] = useState(false);
   const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | null>(null);
@@ -43,11 +45,18 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    const top = cover?.current;
+    const measure = () => {
+      setSize({ w: el.clientWidth, h: el.clientHeight });
+      if (!top) return;
+      const a = el.getBoundingClientRect(), b = top.getBoundingClientRect();
+      setBar({ right: b.right - a.left, bottom: b.bottom - a.top });
+    };
     measure();
     setView(home(el.clientWidth, el.clientHeight));
     const ro = new ResizeObserver(measure);
     ro.observe(el);
+    if (top) ro.observe(top);
     return () => ro.disconnect();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -74,13 +83,10 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
     return [p.x, p.y] as const;
   };
 
-  // Arrows for matters outside the view, pinned to the border in the direction of the matter.
+  // Arrows for matters out of sight, pinned to the border in the direction of the matter.
   const arrows = targets.flatMap((t) => {
     const p = toScreen(t.x, t.y);
-    if (p.x > 10 && p.x < size.w - 10 && p.y > 10 && p.y < size.h - 10) return [];
-    const cx = size.w / 2, cy = size.h / 2, dx = p.x - cx, dy = p.y - cy;
-    const s = Math.min((cx - EDGE) / Math.abs(dx || 1e-6), (cy - EDGE) / Math.abs(dy || 1e-6));
-    return [{ t, x: cx + dx * s, y: cy + dy * s, angle: (Math.atan2(dy, dx) * 180) / Math.PI }];
+    return pinIsVisible(p, size, bar) ? [] : [{ t, ...arrowFor(p, size, bar) }];
   });
 
   return (
