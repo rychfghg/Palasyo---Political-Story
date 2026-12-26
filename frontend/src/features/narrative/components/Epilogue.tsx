@@ -58,6 +58,21 @@ export function Epilogue() {
   if (flags.delapaz_surrendered) legacy.push('Your predecessor stands trial at the international tribunal.');
   if (flags.reef_lost || flags.pag_asa === 'shared') legacy.push('Territory was lost on your watch.');
   if (flags.pag_asa === 'retaken' || flags.pag_asa === 'defended') legacy.push('You defended Pag-asa Island.');
+  const acts: [string, string][] = [
+    ['act_finish', 'opened eleven hospitals'],
+    ['act_free', 'freed 214 old and sick prisoners'],
+    ['act_career', 'left empty posts to career officials'],
+    ['act_files', 'opened your books'],
+    ['act_peace', 'made peace with an old rival'],
+  ];
+  const done = acts.filter(([f]) => flags[f]).map(([, text]) => text);
+  if (done.length) legacy.push(`In your last hundred days, you ${done.length > 1 ? `${done.slice(0, -1).join(', ')} and ${done[done.length - 1]}` : done[0]}.`);
+  const HANDOVER: Record<string, string> = {
+    books: 'You gave the next President a full and honest record. Others have been asked to do the same ever since.',
+    honest: 'You told the next President the truth, including your own mistakes.',
+    hidden: 'You told the next President that everything was in order. It was not.',
+  };
+  if (HANDOVER[String(flags.handover)]) legacy.push(HANDOVER[String(flags.handover)]);
   if (flags.assets_abroad) legacy.push('Investigators are still tracing assets you moved abroad.');
 
   const verdictLine = Math.round(economy.approval) >= 60 ? 'You leave office popular.' : Math.round(economy.approval) >= 40 ? 'You leave office with the country divided about you.' : 'You leave office deeply unpopular.';

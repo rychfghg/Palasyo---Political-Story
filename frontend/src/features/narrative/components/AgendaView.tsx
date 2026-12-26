@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useUiStore } from '@/app/store/uiStore';
 import { useGameStore } from '@/features/game-engine/store/gameStore';
 import { availableChoices, check, EVENTS_BY_ID, fill, POLITICS_LABELS, tokens } from '@/features/game-engine/engine/engine';
-import { CHAPTER_LAST_MONTH, monthLabel } from '@/features/game-engine/engine/calendar';
+import { CHAPTER_LAST_MONTH, monthLabel, daysLeft } from '@/features/game-engine/engine/calendar';
+import { LAST_ACT_EVENTS } from '@/data/story/chapter2/lastdays';
 import { CHAPTER_2_SUBTITLE, CHAPTER_2_TITLE } from '@/data/story/chapter2';
 import { CHAPTER_1_SUBTITLE, CHAPTER_1_TITLE } from '@/data/story/chapter1';
 import { peso } from '@/features/economy/utils/finance';
@@ -321,6 +322,7 @@ export function AgendaView() {
             <small className="muted">{ch2 ? CHAPTER_2_SUBTITLE : CHAPTER_1_SUBTITLE}</small>
             <div className="chapter-bar__progress" title={monthLabel(s.month)}><i style={{ width: `${progress}%` }} /></div>
           </div>
+          <LastDays s={s} />
           <div className="desk__count">
             <b>{s.queue.length}</b>
             <small>{s.queue.length === 1 ? 'matter on the map' : 'matters on the map'}</small>
@@ -378,6 +380,19 @@ export function AgendaView() {
           <p className="muted">Trends over the last twelve months. Green lines are moving the right way; red lines the wrong way.</p>
         </Modal>
       )}
+    </div>
+  );
+}
+
+/** The countdown to June 30, 2033, and how many last acts are still possible. */
+function LastDays({ s }: { s: CampaignState }) {
+  const days = daysLeft(s.month);
+  if (days === null) return null;
+  const acts = LAST_ACT_EVENTS.filter((a) => !(a.id in s.resolved) && (a.month >= s.month || s.queue.includes(a.id))).length;
+  return (
+    <div className="desk__last-days" title="Your term ends at noon on June 30, 2033">
+      <b>{days}</b>
+      <small>days left{acts > 0 ? ` · ${acts} last act${acts > 1 ? 's' : ''}` : ''}</small>
     </div>
   );
 }

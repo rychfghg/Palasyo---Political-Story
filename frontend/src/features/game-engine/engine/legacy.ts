@@ -71,6 +71,8 @@ export function historyBook(s: CampaignState): { era: string; paragraphs: string
   if (f.coup_foiled) out.push('In a dramatic night, the government survived a military coup attempt.');
   if (f.spy_caught) out.push('Counter-intelligence exposed a foreign spy at the heart of the Cabinet.');
   if (f.party_split) out.push('The ruling coalition split in two before the end of the term.');
+  if (f.handover === 'books' || f.handover === 'honest') out.push('The handover of 2033 is still studied as an example of an honest transfer of power.');
+  if (f.handover === 'hidden') out.push('The next government complained for years about problems it was never told of.');
   out.push(e.approval >= 60 ? `${last} left office popular, and schoolchildren today learn the name with respect.` : e.approval >= 40 ? `The country remains divided over the ${last} years.` : `${last} left office deeply unpopular; the textbooks are not kind.`);
   return { era, paragraphs: out };
 }

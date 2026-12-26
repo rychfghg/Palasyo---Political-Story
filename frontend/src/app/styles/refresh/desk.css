@@ -41,6 +41,14 @@
 .desk__count { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .desk__count b { font: 600 30px var(--serif); color: var(--gold); }
 .desk__count small { color: var(--text-dim); font-size: 12px; }
+.desk__last-days { display: flex; align-items: baseline; gap: 6px; padding: 0 12px; border-left: 2px solid #e2725b; white-space: nowrap; }
+.desk__last-days b { font: 600 30px var(--serif); color: #ff9a85; }
+.desk__last-days small { color: var(--text); font-size: 12px; }
+@media (max-width: 720px) {
+  .desk__bar:has(.desk__last-days) { flex-wrap: wrap; gap: 4px 14px; }
+  .desk__bar:has(.desk__last-days) .desk__chapter { flex-basis: 100%; }
+  .desk__last-days { padding-left: 8px; }
+}
 
 .desk__stage { position: relative; flex: 1; min-height: 0; }
 .desk__stage .map-stage--embedded { inset: 0; border-radius: 0; }
