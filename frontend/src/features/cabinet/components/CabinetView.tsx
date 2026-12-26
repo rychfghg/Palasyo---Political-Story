@@ -7,6 +7,7 @@ import { countStances } from '@/features/congress/utils/generateGovernment';
 import { peso } from '@/features/economy/utils/finance';
 import { useUiStore } from '@/app/store/uiStore';
 import { Portrait } from '@/shared/components/ui/Portrait';
+import { candidatesFor, isNewShortlist } from '../utils/candidates';
 
 const FACTION_LABEL: Record<Nominee['faction'], string> = {
   technocrat: 'Technocrat',
@@ -18,16 +19,6 @@ const FACTION_LABEL: Record<Nominee['faction'], string> = {
   clan: 'Political clan',
   'vice-president': 'Vice President',
 };
-
-/**
- * The candidates for a post. After a secretary is fired or resigns, only the freshly
- * generated names are offered — the old shortlist has moved on.
- */
-export function candidatesFor(post: CabinetPost, flags: Record<string, unknown>, extra: Record<string, Nominee[]> | undefined): Nominee[] {
-  const fresh = extra?.[post.id] ?? [];
-  if (flags[`fired_${post.id}`] && fresh.length) return fresh.slice(-3);
-  return [...post.nominees, ...fresh];
-}
 
 function Meter({ label, value }: { label: string; value: number }) {
   return (
@@ -80,13 +71,14 @@ export function NomineeCard({ post, n, onPick }: { post: CabinetPost; n: Nominee
 
 function PostCard({ post }: { post: CabinetPost }) {
   const { cabinet, flags, appoint, extraNominees } = useGameStore();
-  const candidates = candidatesFor(post, flags, extraNominees);
   const [result, setResult] = useState<AppointResult | null>(null);
   const seat = cabinet.find((c) => c.postId === post.id);
   const vpName = String(flags.vp_name ?? 'Vice President');
   const holder = seat?.nomineeId ? resolveNominee(post, seat.nomineeId, vpName) ?? extraNominees?.[post.id]?.find((n) => n.id === seat.nomineeId) : undefined;
 
   if (!seat) return null;
+  const candidates = candidatesFor(post, flags, extraNominees, seat.rejectedIds);
+  const next = isNewShortlist(post.id, extraNominees, seat.rejectedIds) ? 'Your advisers have put forward new names.' : 'Choose again.';
 
   return (
     <article className={`post ${holder ? 'post--filled' : ''}`}>
@@ -117,10 +109,10 @@ function PostCard({ post }: { post: CabinetPost }) {
         <>
           {seat.status === 'rejected' && result?.hearing && (
             <p className="post__rejected">
-              The Commission on Appointments rejected your nominee, {result.hearing.yes}–{result.hearing.no}. Choose again.
+              The Commission on Appointments rejected your nominee, {result.hearing.yes}–{result.hearing.no}. {next}
             </p>
           )}
-          {seat.status === 'rejected' && !result && <p className="post__rejected">Your previous nominee was rejected. Choose again.</p>}
+          {seat.status === 'rejected' && !result && <p className="post__rejected">Your previous nominee was rejected. {next}</p>}
           <div className="nominees">
             {candidates.map((n) => (
               <NomineeCard key={n.id} post={post} n={n} onPick={() => setResult(appoint(post.id, n.id))} />
