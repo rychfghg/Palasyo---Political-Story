@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ErrorBoundary } from '@/shared/components/ui/ErrorBoundary';
 import { AppShell } from '@/shared/components/layout/AppShell';
 import { MainMenu } from '@/features/main-menu/components/MainMenu';
 import { OfficePage } from '@/pages/game/OfficePage';
@@ -45,6 +46,7 @@ const lazyEl = (C: ComponentType) => (
 
 export function AppRouter() {
   return (
+    <ErrorBoundary kind="screen">
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
@@ -74,5 +76,6 @@ export function AppRouter() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </ErrorBoundary>
   );
 }

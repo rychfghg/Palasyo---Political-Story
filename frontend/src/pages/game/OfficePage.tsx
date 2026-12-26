@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { Navigate, NavLink, Outlet } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useGameStore } from '@/features/game-engine/store/gameStore';
 import { useUiStore } from '@/app/store/uiStore';
+import { ErrorBoundary } from '@/shared/components/ui/ErrorBoundary';
 import { TreasuryHud } from '@/features/economy/components/TreasuryHud';
 import { Warnings } from '@/features/economy/components/Warnings';
 import { CabinetWizard } from '@/features/cabinet/components/CabinetWizard';
@@ -33,6 +34,7 @@ const DIFF_LABEL: Record<string, string> = { easy: 'Honeymoon', normal: 'Normal'
 export function OfficePage() {
   const { player, phase, government, initPresidency, ensureInstitutions, flags } = useGameStore();
   const difficulty = String(flags.difficulty ?? 'normal');
+  const { pathname } = useLocation();
   const setMap = useUiStore((s) => s.setMap);
 
   useEffect(() => setMap('all'), [setMap]);
@@ -62,28 +64,28 @@ export function OfficePage() {
             </NavLink>
           ))}
           <OfficesMenu />
-          <Warnings />
+          <ErrorBoundary kind="silent"><Warnings /></ErrorBoundary>
         </nav>
-        <TreasuryHud />
+        <ErrorBoundary kind="silent"><TreasuryHud /></ErrorBoundary>
         <div className="office__tools">
-          <AmbientSound />
-          <Phone />
+          <ErrorBoundary kind="silent"><AmbientSound /></ErrorBoundary>
+          <ErrorBoundary kind="popup"><Phone /></ErrorBoundary>
           <GameMenu />
         </div>
       </header>
       <div className="office__body">
-        <Outlet />
+        <ErrorBoundary resetKey={pathname}><Outlet /></ErrorBoundary>
       </div>
-      <Tutorial />
-      <DayOne />
-      <CabinetWizard />
-      <BudgetModal />
-      <CrisisTint />
-      <SaveWarning />
-      <SoundCues />
-      <Sona />
-      <PressConference />
-      <CampaignPlanner />
+      <ErrorBoundary kind="popup"><Tutorial /></ErrorBoundary>
+      <ErrorBoundary kind="popup"><DayOne /></ErrorBoundary>
+      <ErrorBoundary kind="popup"><CabinetWizard /></ErrorBoundary>
+      <ErrorBoundary kind="popup"><BudgetModal /></ErrorBoundary>
+      <ErrorBoundary kind="silent"><CrisisTint /></ErrorBoundary>
+      <ErrorBoundary kind="popup"><SaveWarning /></ErrorBoundary>
+      <ErrorBoundary kind="silent"><SoundCues /></ErrorBoundary>
+      <ErrorBoundary kind="popup"><Sona /></ErrorBoundary>
+      <ErrorBoundary kind="popup"><PressConference /></ErrorBoundary>
+      <ErrorBoundary kind="popup"><CampaignPlanner /></ErrorBoundary>
     </section>
   );
 }

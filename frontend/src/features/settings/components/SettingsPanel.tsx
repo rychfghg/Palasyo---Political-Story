@@ -4,7 +4,7 @@ import { useGameStore, fullName } from '@/features/game-engine/store/gameStore';
 import { useUiStore } from '@/app/store/uiStore';
 import { SaveSlots } from './SaveSlots';
 import { ImportSave } from './ImportSave';
-import { flushSaves, readSave } from '@/shared/utils/saveCodec';
+import { exportAutosave } from '@/shared/utils/downloadSave';
 import { getPref, setPref, type Pref } from '@/shared/utils/prefs';
 
 export function SettingsPanel() {
@@ -16,17 +16,6 @@ export function SettingsPanel() {
   const toggle = (p: Pref) => {
     setPref(p, !prefs[p]);
     setPrefs({ ...prefs, [p]: !prefs[p] });
-  };
-
-  const exportSave = () => {
-    flushSaves();
-    const raw = readSave('palasyo-autosave') ?? '{}';
-    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `palasyo-save-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   return (
@@ -41,7 +30,7 @@ export function SettingsPanel() {
           <div><dt>Last saved</dt><dd>{lastSavedAt ? new Date(lastSavedAt).toLocaleString() : '—'}</dd></div>
         </dl>
         <div className="row">
-          <button className="btn btn--ghost" onClick={exportSave} disabled={!player}>Export save (.json)</button>
+          <button className="btn btn--ghost" onClick={exportAutosave} disabled={!player}>Export save (.json)</button>
         </div>
         <ImportSave />
       </section>
