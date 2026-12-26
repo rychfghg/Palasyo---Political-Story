@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { batchedStorage } from '@/shared/utils/saveCodec';
 import type { ChoiceEffects } from '@/features/narrative/types/prologue';
 import { BUDGET_LINES, INHERITED_ECONOMY, TOTAL_FY2027 } from '@/data/government/economy';
-import { INITIAL_POLITICS, buildQueue, monthTick, openEvent, resolveChoice } from '../engine/engine';
+import { INITIAL_POLITICS, buildQueue, monthTick, openEvent, refreshShortlists, resolveChoice } from '../engine/engine';
 import { monthLabel } from '../engine/calendar';
 import type { CampaignState, EventReport } from '../types/campaign';
 import { answerMessage, applyLoose, deliverSona } from '../engine/extras';
@@ -381,9 +381,12 @@ export const useGameStore = create<GameState>()(
       ensureInstitutions: () => {
         const s = get();
         if (!s.government || !s.player) return;
+        // Older saves can hold posts whose every candidate was rejected.
+        const names = draftOf(s);
+        if (refreshShortlists(names)) set({ extraNominees: names.extraNominees });
         const missing = CABINET_POSTS.filter((p) => !s.cabinet.some((c) => c.postId === p.id));
         if (!missing.length && s.centralBank && s.goccs && s.debtTally) return;
-        const d = draftOf(s);
+        const d = draftOf(get());
         d.cabinet = [...d.cabinet, ...missing.map((p) => ({ postId: p.id, nomineeId: null, status: 'vacant' as const, rejectedIds: [] }))];
         if (!d.centralBank) {
           d.centralBank = initCentralBank(d);
@@ -515,6 +518,10 @@ export const useGameStore = create<GameState>()(
           ),
           flags: { ...s.flags, [`cabinet_${postId}`]: outcome === 'rejected' ? '' : nomineeId, ...(isVp ? { vp_in_cabinet: postId } : {}) },
         });
+
+        // If nobody is left to nominate, the advisers put forward new names.
+        const d = draftOf(get());
+        if (refreshShortlists(d)) set({ extraNominees: d.extraNominees });
 
         let cost = 0;
         let borrowed = 0;

@@ -4,7 +4,8 @@ import { useGameStore, type AppointResult } from '@/features/game-engine/store/g
 import { useUiStore } from '@/app/store/uiStore';
 import { peso } from '@/features/economy/utils/finance';
 import { Modal } from '@/shared/components/ui/Modal';
-import { candidatesFor, NomineeCard } from './CabinetView';
+import { NomineeCard } from './CabinetView';
+import { candidatesFor, isNewShortlist } from '../utils/candidates';
 import { useTutorialPending } from '@/features/extras/components/Tutorial';
 import { useDayOnePending } from '@/features/extras/components/DayOne';
 
@@ -88,11 +89,12 @@ export function CabinetWizard() {
         <>
           {seat.status === 'rejected' && (
             <p className="post__rejected">
-              {result?.hearing ? `The Commission on Appointments rejected your nominee, ${result.hearing.yes}–${result.hearing.no}.` : 'Your previous nominee was rejected.'} Choose again.
+              {result?.hearing ? `The Commission on Appointments rejected your nominee, ${result.hearing.yes}–${result.hearing.no}.` : 'Your previous nominee was rejected.'}{' '}
+              {isNewShortlist(post.id, extraNominees, seat.rejectedIds) ? 'Your advisers have put forward new names.' : 'Choose again.'}
             </p>
           )}
           <div className="nominees">
-            {candidatesFor(post, flags, extraNominees).map((n) => (
+            {candidatesFor(post, flags, extraNominees, seat.rejectedIds).map((n) => (
               <NomineeCard key={n.id} post={post} n={n} onPick={() => setResults({ ...results, [post.id]: appoint(post.id, n.id) })} />
             ))}
           </div>

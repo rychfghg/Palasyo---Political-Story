@@ -1,5 +1,5 @@
 import { CABINET_POSTS, VP_NOMINEE_ID, resolveNominee, type Nominee } from '@/data/government/cabinet';
-import { generateNominees, jbcShortlist } from '@/data/government/generated';
+import { generateNominees, generateShortlist, jbcShortlist } from '@/data/government/generated';
 import { NATURAL_ALLIES, PARTY_LIST_GROUPS, SENATORS } from '@/data/government/congress';
 import { BUDGET_LINES } from '@/data/government/economy';
 import { SUPREME_COURT, retirementYear, type Philosophy } from '@/data/government/supremeCourt';
@@ -14,6 +14,7 @@ import { seededRandom } from '../utils/random';
 import { CHAPTER_LAST_MONTH, fiscalYear, monthLabel, daysLeft } from './calendar';
 import { messagesTick, promisesTick } from './extras';
 import { achievementsTick } from './legacy';
+import { hasCandidate, SHORTLIST_SIZE } from '@/features/cabinet/utils/candidates';
 import { crisisClock, governorFactor, localElections, needsApproval, needsTick, shiftGovernor, shiftNeeds, shiftRelations } from './world';
 import { courtCompany } from './economyActions';
 import { pollResults } from './society';
@@ -454,6 +455,20 @@ function fireCabinet(s: CampaignState, target: string): string | undefined {
   const fresh = generateNominees(postId, seedOf(s, `${postId}:${s.month}:${s.ledger.length}`), 2, takenNames(s));
   s.extraNominees = { ...(s.extraNominees ?? {}), [postId]: [...(s.extraNominees?.[postId] ?? []), ...fresh] };
   return name;
+}
+
+/** Puts new names forward for every vacant post whose candidates have all been rejected, so no post is stuck empty. */
+export function refreshShortlists(s: CampaignState): boolean {
+  let changed = false;
+  for (const seat of s.cabinet) {
+    const post = CABINET_POSTS.find((p) => p.id === seat.postId);
+    if (!post || seat.nomineeId || hasCandidate(post, s.flags, s.extraNominees, seat.rejectedIds)) continue;
+    const old = s.extraNominees?.[post.id] ?? [];
+    const fresh = generateShortlist(post.id, seedOf(s, `shortlist:${post.id}:${seat.rejectedIds.length}:${old.length}`), SHORTLIST_SIZE, takenNames(s));
+    s.extraNominees = { ...(s.extraNominees ?? {}), [post.id]: [...old, ...fresh] };
+    changed = true;
+  }
+  return changed;
 }
 
 const EMPTY_BOOK: YearBook = { taxes: 0, investments: 0, oneOffIncome: 0, operations: 0, interest: 0, projects: 0, oneOffSpend: 0, debtRepaid: 0, principal: 0, borrowed: 0 };

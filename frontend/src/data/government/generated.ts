@@ -56,6 +56,16 @@ export function generateNominees(postId: string, seed: string, count = 2, taken?
   });
 }
 
+/** New candidates after the Commission on Appointments rejected everyone: the last one is a compromise it can accept. */
+export function generateShortlist(postId: string, seed: string, count: number, taken?: Set<string>): Nominee[] {
+  const list = generateNominees(postId, seed, count, taken);
+  return list.map((n, i) =>
+    i < list.length - 1
+      ? n
+      : { ...n, caAppeal: 3, competence: Math.max(6, n.competence), integrity: Math.max(6, n.integrity), loyalty: Math.min(4, n.loyalty), note: 'A compromise agreed with the Commission. Owes you little.' },
+  );
+}
+
 /** Three JBC nominees for a sudden Supreme Court vacancy, one of each leaning. */
 export function jbcShortlist(seed: string): { name: string; philosophy: Philosophy; background: string }[] {
   const r = rng(`jbc:${seed}`);
