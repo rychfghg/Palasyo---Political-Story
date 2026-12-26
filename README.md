@@ -211,6 +211,7 @@ Palasyo - A Political Story/
 - **Autosave** — every change is saved automatically in your browser, compressed so long games fit.
 - **Three save slots** — on the main menu and in Settings: save, load, or delete.
 - **Export** — Settings → *Export save (.json)* downloads your game.
+- **Import** — Settings → *Import save (.json)* opens an exported game, in this browser or another one.
 - Saves live in the browser you played in; clearing site data deletes them. Online saves are planned for later.
 
 ---

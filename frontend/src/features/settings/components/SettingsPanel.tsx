@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useGameStore, fullName } from '@/features/game-engine/store/gameStore';
 import { useUiStore } from '@/app/store/uiStore';
 import { SaveSlots } from './SaveSlots';
+import { ImportSave } from './ImportSave';
 import { flushSaves, readSave } from '@/shared/utils/saveCodec';
 import { getPref, setPref, type Pref } from '@/shared/utils/prefs';
 
@@ -42,6 +43,7 @@ export function SettingsPanel() {
         <div className="row">
           <button className="btn btn--ghost" onClick={exportSave} disabled={!player}>Export save (.json)</button>
         </div>
+        <ImportSave />
       </section>
 
       <section className="card">
