@@ -1,20 +1,9 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { COS, ORIGIN_Y, PERSPECTIVE, project, TILT, unproject } from '../utils/tilt';
 
 const MIN = 0.5;
 const MAX = 6;
 const EDGE = 34; // how far from the border an off-screen arrow sits, px
-// The map lies on a table tilted away from the viewer, seen through a camera this far away (px).
-const TILT = 34;
-const PERSPECTIVE = 1500;
-const SIN = Math.sin((TILT * Math.PI) / 180);
-const COS = Math.cos((TILT * Math.PI) / 180);
-
-/** Projects a point on the tilted table (px from the box center) to the screen. */
-function project(px: number, py: number) {
-  const z = py * SIN; // the far edge (negative y) recedes
-  const f = PERSPECTIVE / (PERSPECTIVE + z);
-  return { x: px * f, y: py * COS * f };
-}
 
 export interface PanTarget {
   id: string;
@@ -46,7 +35,7 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
     let k = 1.2;
     for (; k > 0.2; k *= 0.96) {
       const half = (w * k) / 2;
-      const top = project(-half, -half), bottom = project(half, half);
+      const top = project(-half, -half, h), bottom = project(half, half, h);
       if (-top.y < h * 0.47 && bottom.y < h * 0.47 && bottom.x < w * 0.49) break;
     }
     return { x: 0, y: 0, k };
@@ -65,7 +54,7 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
   const unit = size.w / 1000;
   // Where a map point (in units) appears on screen, relative to the box's top-left corner.
   const toScreen = (ux: number, uy: number) => {
-    const p = project(view.x + view.k * (ux - 500) * unit, view.y + view.k * (uy - 500) * unit);
+    const p = project(view.x + view.k * (ux - 500) * unit, view.y + view.k * (uy - 500) * unit, size.h);
     return { x: size.w / 2 + p.x, y: size.h / 2 + p.y };
   };
   const goTo = (ux: number, uy: number) => {
@@ -80,7 +69,9 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
     });
   const fromCenter = (e: { clientX: number; clientY: number }) => {
     const r = box.current!.getBoundingClientRect();
-    return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2] as const;
+    // The spot on the table under the cursor, so zooming keeps it in place.
+    const p = unproject(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, r.height);
+    return [p.x, p.y] as const;
   };
 
   // Arrows for matters outside the view, pinned to the border in the direction of the matter.
@@ -96,7 +87,7 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
     <div
       ref={box}
       className="panzoom"
-      style={{ perspective: PERSPECTIVE }}
+      style={{ perspective: PERSPECTIVE, perspectiveOrigin: `50% ${ORIGIN_Y}%` }}
       onWheel={(e) => {
         const [cx, cy] = fromCenter(e);
         zoomAt(view.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), cx, cy);
