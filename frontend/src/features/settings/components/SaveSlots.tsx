@@ -1,37 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { decompress, discardPendingSaves, flushSaves } from '@/shared/utils/saveCodec';
+import { discardPendingSaves, flushSaves } from '@/shared/utils/saveCodec';
+import { AUTOSAVE, describeSave as read } from '@/shared/utils/saveFile';
 
-const AUTOSAVE = 'palasyo-autosave';
 const SLOTS = [1, 2, 3];
 const key = (n: number) => `palasyo-slot-${n}`;
-
-interface SlotInfo {
-  name: string;
-  date: string;
-  where: string;
-  savedAt: string;
-  difficulty: string;
-}
-
-const PHASE: Record<string, string> = { prologue: 'Prologue', election: 'Election 2027', inauguration: 'Inauguration', presidency: 'In office' };
-const DIFFICULTY: Record<string, string> = { easy: 'Honeymoon', normal: 'Normal', hard: 'Crisis Republic' };
-
-function read(raw: string | null): SlotInfo | null {
-  if (!raw) return null;
-  try {
-    const st = JSON.parse(decompress(raw)).state;
-    if (!st?.player) return null;
-    return {
-      name: `${st.player.firstName} ${st.player.lastName}`,
-      date: st.phase === 'presidency' ? st.gameDate : '',
-      where: PHASE[st.phase] ?? 'Not started',
-      savedAt: st.lastSavedAt ? new Date(st.lastSavedAt).toLocaleString() : '',
-      difficulty: DIFFICULTY[String(st.flags?.difficulty ?? 'normal')] ?? 'Normal',
-    };
-  } catch {
-    return null;
-  }
-}
 
 function get(k: string) {
   try {
