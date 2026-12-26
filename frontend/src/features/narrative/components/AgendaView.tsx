@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUiStore } from '@/app/store/uiStore';
 import { useGameStore } from '@/features/game-engine/store/gameStore';
 import { availableChoices, check, EVENTS_BY_ID, fill, POLITICS_LABELS, tokens } from '@/features/game-engine/engine/engine';
@@ -286,6 +286,7 @@ export function AgendaView() {
   const s = useCampaign();
   const refreshQueue = useGameStore((x) => x.refreshQueue);
   const dismissReport = useGameStore((x) => x.dismissReport);
+  const bar = useRef<HTMLElement>(null);
   const [showVitals, setShowVitals] = useState(false);
   // Which matter is open in the pop-up, and which side panel is showing.
   const [open, setOpen] = useState<string | null>(null);
@@ -316,7 +317,7 @@ export function AgendaView() {
   return (
     <div className="desk">
       <section className="desk__main">
-        <header className="desk__bar">
+        <header className="desk__bar" ref={bar}>
           <div className="desk__chapter">
             <span className="kicker kicker--gold">{ch2 ? CHAPTER_2_TITLE : CHAPTER_1_TITLE}</span>
             <small className="muted">{ch2 ? CHAPTER_2_SUBTITLE : CHAPTER_1_SUBTITLE}</small>
@@ -331,7 +332,7 @@ export function AgendaView() {
         </header>
 
         <div className="desk__stage">
-          <PanZoom targets={markers} onTarget={setOpen}>
+          <PanZoom targets={markers} onTarget={setOpen} cover={bar}>
             <ArchipelagoMap embedded showLabels markers={markers} onMarkerClick={setOpen} landmarks={LANDMARKS} />
           </PanZoom>
           {s.queue.length > 0 ? (
