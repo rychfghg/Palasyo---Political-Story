@@ -73,6 +73,7 @@ gh pr create --base main
 - Fill in the PR template. Put `Closes #19` in the description so the issue closes on merge.
 - Add screenshots for visual changes.
 - Open it as a draft if it is not ready.
+- GitHub runs Typecheck, Tests and Build on the PR. Wait for all three. If one is red, open its log, fix the cause and push again.
 - The owner is asked to review automatically.
 
 ### 6. Respond to review
@@ -114,7 +115,7 @@ The game is in `frontend/` (React, TypeScript, Vite, Zustand). `backend/` is an 
 ## Before you say you are done
 
 - [ ] The branch started from the latest `main` and covers one issue
-- [ ] Typecheck, tests and build pass
+- [ ] Typecheck, tests and build pass, here and on the PR
 - [ ] Visual changes were looked at in the browser
 - [ ] The PR links its issue and says what was and was not tested
 - [ ] The PR is waiting for the owner's review, and you did not merge it

@@ -1,0 +1,46 @@
+name: Checks
+
+# Runs the same three checks as AGENTS.md on every pull request, and on main after a merge.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run still in progress.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # Show every problem at once instead of stopping at the first.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Typecheck
+            run: npm run typecheck
+          - name: Tests
+            run: npm test
+          - name: Build
+            run: npm run build
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: ${{ matrix.run }}
