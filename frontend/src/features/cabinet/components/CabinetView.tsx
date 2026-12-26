@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ADVISER_POSTS, CABINET_POSTS, VP_NOMINEE_ID, resolveNominee, type CabinetPost, type Nominee } from '@/data/government/cabinet';
+import { ADVISER_POSTS, CABINET_POSTS, VP_NOMINEE_ID, type CabinetPost, type Nominee } from '@/data/government/cabinet';
 import { getParty } from '@/data/world/parties';
 import { useGameStore, type AppointResult } from '@/features/game-engine/store/gameStore';
 import { commissionComposition } from '@/features/appointments/utils/hearing';
@@ -7,7 +7,10 @@ import { countStances } from '@/features/congress/utils/generateGovernment';
 import { peso } from '@/features/economy/utils/finance';
 import { useUiStore } from '@/app/store/uiStore';
 import { Portrait } from '@/shared/components/ui/Portrait';
-import { candidatesFor, isNewShortlist } from '../utils/candidates';
+import { ResultPopup } from '@/features/narrative/components/AgendaView';
+import { ErrorBoundary } from '@/shared/components/ui/ErrorBoundary';
+import { candidatesFor, findHolder, isNewShortlist } from '../utils/candidates';
+import { CabinetChange } from './CabinetChange';
 
 const FACTION_LABEL: Record<Nominee['faction'], string> = {
   technocrat: 'Technocrat',
@@ -72,9 +75,10 @@ export function NomineeCard({ post, n, onPick }: { post: CabinetPost; n: Nominee
 function PostCard({ post }: { post: CabinetPost }) {
   const { cabinet, flags, appoint, extraNominees } = useGameStore();
   const [result, setResult] = useState<AppointResult | null>(null);
+  const [changing, setChanging] = useState(false);
   const seat = cabinet.find((c) => c.postId === post.id);
   const vpName = String(flags.vp_name ?? 'Vice President');
-  const holder = seat?.nomineeId ? resolveNominee(post, seat.nomineeId, vpName) ?? extraNominees?.[post.id]?.find((n) => n.id === seat.nomineeId) : undefined;
+  const holder = findHolder(post.id, seat?.nomineeId ?? null, vpName, extraNominees);
 
   if (!seat) return null;
   const candidates = candidatesFor(post, flags, extraNominees, seat.rejectedIds);
@@ -103,6 +107,7 @@ function PostCard({ post }: { post: CabinetPost }) {
             {result && result.cost > 0 && (
               <p className="post__cost">Charged {peso(result.cost)} to the Treasury{result.borrowed > 0 ? ` (${peso(result.borrowed)} borrowed)` : ''}.</p>
             )}
+            <button className="btn btn--ghost btn--small btn--light post__change" onClick={() => setChanging(true)}>Fire or move</button>
           </div>
         </div>
       ) : (
@@ -120,6 +125,11 @@ function PostCard({ post }: { post: CabinetPost }) {
           </div>
         </>
       )}
+      {changing && holder && (
+        <ErrorBoundary kind="popup" onDismiss={() => setChanging(false)}>
+          <CabinetChange postId={post.id} title={post.title} holder={holder} onClose={() => setChanging(false)} />
+        </ErrorBoundary>
+      )}
     </article>
   );
 }
@@ -129,7 +139,7 @@ function Chair({ post, picked, onPick }: { post: CabinetPost; picked: boolean; o
   const { cabinet, flags, extraNominees } = useGameStore();
   const seat = cabinet.find((c) => c.postId === post.id);
   const vpName = String(flags.vp_name ?? 'Vice President');
-  const holder = seat?.nomineeId ? resolveNominee(post, seat.nomineeId, vpName) ?? extraNominees?.[post.id]?.find((n) => n.id === seat.nomineeId) : undefined;
+  const holder = findHolder(post.id, seat?.nomineeId ?? null, vpName, extraNominees);
   const short = post.title.replace(/^Secretary of (the )?/, '').replace('Presidential Adviser on ', '').replace('Chief Presidential ', '').replace('Presidential ', '');
   return (
     <button className={`chair ${holder ? '' : 'is-vacant'} ${picked ? 'is-picked' : ''}`} onClick={onPick} title={post.title}>
@@ -208,6 +218,7 @@ export function CabinetView() {
       </section>
 
       <PostCard key={post.id} post={post} />
+      <ErrorBoundary kind="popup"><ResultPopup /></ErrorBoundary>
     </div>
   );
 }

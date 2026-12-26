@@ -6,6 +6,7 @@ import type { ChoiceEffects } from '@/features/narrative/types/prologue';
 import { BUDGET_LINES, INHERITED_ECONOMY, TOTAL_FY2027 } from '@/data/government/economy';
 import { INITIAL_POLITICS, buildQueue, monthTick, openEvent, refreshShortlists, resolveChoice } from '../engine/engine';
 import { performAction } from '../engine/actions';
+import { changeCabinet } from '../engine/cabinetChange';
 import { monthLabel } from '../engine/calendar';
 import type { CampaignState, EventReport } from '../types/campaign';
 import { answerMessage, applyLoose, deliverSona } from '../engine/extras';
@@ -83,6 +84,8 @@ interface GameState extends Omit<CampaignState, 'player' | 'partyId' | 'tags' | 
   reconsider: () => boolean;
   /** Take a presidential action from the menu. Returns null if it is locked. */
   act: (actionId: string, choiceId: string) => EventReport | null;
+  /** Fire a secretary, ask them to resign, or move them to another post. Returns null if it is not possible. */
+  changeCabinet: (choiceId: string, post: string, to?: string) => EventReport | null;
   dismissReport: () => void;
   endMonth: () => void;
   /** Closes Chapter 1 (June 2030) and opens the last three years of the term. */
@@ -335,6 +338,15 @@ export const useGameStore = create<GameState>()(
       act: (actionId, choiceId) => {
         const d = draftOf(get());
         const report = performAction(d, actionId, choiceId);
+        if (!report) return null;
+        undo = null;
+        set({ ...d, lastSavedAt: now() });
+        return report;
+      },
+
+      changeCabinet: (choiceId, post, to) => {
+        const d = draftOf(get());
+        const report = changeCabinet(d, choiceId, post, to);
         if (!report) return null;
         undo = null;
         set({ ...d, lastSavedAt: now() });

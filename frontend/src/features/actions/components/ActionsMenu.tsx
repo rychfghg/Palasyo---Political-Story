@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ACTION_GROUPS, ACTIONS_PER_MONTH, PRESIDENTIAL_ACTIONS } from '@/data/story/actions';
 import { peso } from '@/features/economy/utils/finance';
 import { actionLocks, actionsLeft, choiceLock } from '@/features/game-engine/engine/actions';
@@ -8,10 +9,13 @@ import type { CampaignState } from '@/features/game-engine/types/campaign';
 import { affectsOf } from '@/features/narrative/utils/affects';
 import { Modal } from '@/shared/components/ui/Modal';
 
+const months = (n: number) => `${n} month${n === 1 ? '' : 's'}`;
+
 /** What the President can choose to do this month: a list of actions, then the ways to carry one out. */
 export function ActionsMenu({ onClose }: { onClose: () => void }) {
   const s = useGameStore() as unknown as CampaignState;
   const act = useGameStore((x) => x.act);
+  const navigate = useNavigate();
   const [picked, setPicked] = useState<string | null>(null);
   const t = tokens(s);
   const left = actionsLeft(s);
@@ -22,7 +26,7 @@ export function ActionsMenu({ onClose }: { onClose: () => void }) {
     return (
       <Modal title={fill(chosen.title, t)} kicker="Presidential action" onClose={onClose} className="actions-modal">
         {chosen.body.map((p) => <p key={p} className="actions-modal__body">{fill(p, t)}</p>)}
-        <p className="actions-modal__price">Uses <b>{chosen.action.capital} political capital</b> (you have {Math.floor(s.politics.capital)}). You can do it again after {chosen.action.wait} months.</p>
+        <p className="actions-modal__price">Uses <b>{chosen.action.capital} political capital</b> (you have {Math.floor(s.politics.capital)}). You can do it again after {months(chosen.action.wait)}.</p>
         <ul className="choices">
           {availableChoices(s, chosen).map((c) => {
             const lock = locks[0] ?? choiceLock(s, c);
@@ -59,10 +63,10 @@ export function ActionsMenu({ onClose }: { onClose: () => void }) {
             {list.map((a) => {
               const locks = actionLocks(s, a);
               return (
-                <button key={a.id} className={`action ${locks.length ? 'is-locked' : ''}`} onClick={() => setPicked(a.id)} disabled={locks.length > 0}>
+                <button key={a.id} className={`action ${locks.length ? 'is-locked' : ''}`} onClick={() => (a.action.at ? navigate(a.action.at) : setPicked(a.id))} disabled={locks.length > 0}>
                   <b>{fill(a.title, t)}</b>
                   <span>{fill(a.action.summary, t)}</span>
-                  <small>{a.action.capital} political capital · wait {a.action.wait} months</small>
+                  <small>{a.action.capital} political capital · wait {months(a.action.wait)}</small>
                   {locks.map((l) => <small key={l} className="action__lock">🔒 {l}</small>)}
                 </button>
               );

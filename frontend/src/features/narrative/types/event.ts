@@ -121,6 +121,10 @@ export interface Effects {
   houseShift?: number;
   /** Remove a Cabinet secretary: a post id, or 'traitor' for the suspected leaker. */
   fireCabinet?: string;
+  /** Let go of the secretary picked in the Cabinet Room. 'false_graft' is a corruption charge that does not hold up. */
+  removeSecretary?: 'graft' | 'false_graft' | 'results' | 'resign';
+  /** Move the picked secretary to the picked post, trading places with anyone already there. */
+  moveSecretary?: boolean;
   /** `replaces: 'random'` fills the seat named by the current random vacancy. */
   appointJustice?: { replaces: string; name: string; philosophy: Philosophy };
   /** Removes the senator named by the current random vacancy (the seat stays empty until the next election). */
@@ -202,6 +206,8 @@ export interface ActionSpec {
   wait: number;
   /** What must be true first, and what to tell the player when it is not. */
   needs?: { when: Condition; why: string }[];
+  /** For actions that need someone or something picked first: the screen where that happens. */
+  at?: string;
 }
 
 export interface StoryEvent {

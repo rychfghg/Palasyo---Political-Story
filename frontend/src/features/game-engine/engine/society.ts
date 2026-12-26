@@ -123,7 +123,7 @@ const PREFS: Record<Faction, Record<string, number>> = {
   clan: { cohesion: 0.4, corruption: 0.15, capital: 0.2 },
   'vice-president': { approval: 0.3, cohesion: 0.2 },
 };
-const DIRTY = /bribe|cover|abuse|obstruct|plunder|defied|crackdown|martial|hid_|term_extension/;
+export const DIRTY = /bribe|cover|abuse|obstruct|plunder|defied|crackdown|martial|hid_|term_extension/;
 
 interface Person {
   key: string;
@@ -222,7 +222,9 @@ export function resolveBetrayal(s: CampaignState, action: NonNullable<Effects['b
     notes.push(`${name} crosses over to the opposition.`);
     return undefined;
   }
-  return key.split(':')[1];
+  const [, post, id] = key.split(':');
+  // They may have left the Cabinet since; whoever has the post now did nothing wrong.
+  return s.cabinet.some((c) => c.postId === post && c.nomineeId === id) ? post : undefined;
 }
 
 export function betrayalTokens(s: CampaignState): Record<string, string> {

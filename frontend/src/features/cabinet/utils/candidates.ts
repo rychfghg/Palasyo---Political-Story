@@ -1,4 +1,15 @@
-import { VP_NOMINEE_ID, type CabinetPost, type Nominee } from '@/data/government/cabinet';
+import { CABINET_POSTS, VP_NOMINEE_ID, resolveNominee, type CabinetPost, type Nominee } from '@/data/government/cabinet';
+
+/** The person behind a nominee id. Looks at the post's own candidates first, then everywhere, because secretaries can be moved between posts. */
+export function findHolder(postId: string, nomineeId: string | null, vpName: string, extra?: Record<string, Nominee[]>): Nominee | undefined {
+  if (!nomineeId) return undefined;
+  const posts = [...CABINET_POSTS].sort((a, b) => Number(b.id === postId) - Number(a.id === postId));
+  for (const p of posts) {
+    const n = resolveNominee(p, nomineeId, vpName) ?? extra?.[p.id]?.find((x) => x.id === nomineeId);
+    if (n) return n;
+  }
+  return undefined;
+}
 
 /** How many new names the advisers put forward at a time. */
 export const SHORTLIST_SIZE = 2;
