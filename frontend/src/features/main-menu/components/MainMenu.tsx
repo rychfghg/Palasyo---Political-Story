@@ -5,6 +5,7 @@ import { useGameStore, fullName, type GamePhase } from '@/features/game-engine/s
 import { useUiStore } from '@/app/store/uiStore';
 import { SaveSlots } from '@/features/settings/components/SaveSlots';
 import { Modal } from '@/shared/components/ui/Modal';
+import { DamagedSaveNotice } from '@/shared/components/ui/DamagedSaveNotice';
 import { SettingsPanel } from '@/features/settings/components/SettingsPanel';
 
 const ROUTE_BY_PHASE: Record<GamePhase, string> = {
@@ -46,6 +47,8 @@ export function MainMenu() {
           <span>Six years. One nation. Every decision has a price.</span>
         </p>
       </header>
+
+      <DamagedSaveNotice onLoad={() => setDialog('load')} />
 
       <div className="menu__actions">
         {hasSave && (
