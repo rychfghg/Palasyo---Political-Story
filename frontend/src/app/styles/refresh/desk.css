@@ -251,6 +251,8 @@
 .map-pin { transform: scale(var(--inv, 1), calc(var(--inv, 1) * var(--tilt-fix, 1))) !important; }
 .issue-pin:hover .map-pin { transform: scale(calc(var(--inv, 1) * 1.25), calc(var(--inv, 1) * 1.25 * var(--tilt-fix, 1))) !important; }
 .landmark { transform: scale(var(--inv, 1), calc(var(--inv, 1) * var(--tilt-fix, 1))); }
+/* Zoomed in there is room for larger buildings with readable names. */
+.panzoom__layer:not(.is-far) .landmark { transform: scale(calc(var(--inv, 1) * 1.5), calc(var(--inv, 1) * 1.5 * var(--tilt-fix, 1))); }
 .map-pin__icon { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .map-pin__face { r: 9; }
 /* Depth of field: the far edge of the table melts into haze, the near edge softly blurs. */
