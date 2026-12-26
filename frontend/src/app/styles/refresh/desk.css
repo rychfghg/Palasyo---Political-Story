@@ -236,7 +236,7 @@
 @media (max-width: 760px) { .menu { padding: 40px 20px 90px; background: rgba(3, 8, 13, 0.78); } .menu__actions { width: 100%; } }
 
 /* ═══ 3D table, soft depth blur, drawn icons ═══ */
-.panzoom { perspective-origin: 50% 40%; background: radial-gradient(ellipse at 50% 70%, #0f3349 0%, #082030 55%, #04121c 100%); }
+.panzoom { background: radial-gradient(ellipse at 50% 70%, #0f3349 0%, #082030 55%, #04121c 100%); }
 .panzoom__layer { transform-style: preserve-3d; }
 /* Pins and building badges stand up straight on the tilted table and keep their size. */
 .map-pin { transform: scale(var(--inv, 1), calc(var(--inv, 1) * var(--tilt-fix, 1))) !important; }
