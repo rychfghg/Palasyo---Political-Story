@@ -39,6 +39,7 @@ export function performAction(s: CampaignState, eventId: string, choiceId: strin
   const e = EVENTS_BY_ID[eventId];
   const c = e?.choices.find((x) => x.id === choiceId);
   if (!e?.action || !c || s.lastReport || !checkAll(s, c.when) || actionLocks(s, e).length || choiceLock(s, c)) return null;
+  if (e.action.at && !s.flags.target_post) return null;
   // A matter left open on the desk keeps what it already decided, such as a court ruling.
   const open = s.context;
   s.context = null;

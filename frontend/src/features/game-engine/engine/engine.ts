@@ -1,4 +1,4 @@
-import { CABINET_POSTS, VP_NOMINEE_ID, resolveNominee, type Nominee } from '@/data/government/cabinet';
+import { CABINET_POSTS, VP_NOMINEE_ID, type Nominee } from '@/data/government/cabinet';
 import { generateNominees, generateShortlist, jbcShortlist } from '@/data/government/generated';
 import { NATURAL_ALLIES, PARTY_LIST_GROUPS, SENATORS } from '@/data/government/congress';
 import { BUDGET_LINES } from '@/data/government/economy';
@@ -14,9 +14,10 @@ import { seededRandom } from '../utils/random';
 import { CHAPTER_LAST_MONTH, fiscalYear, monthLabel, daysLeft } from './calendar';
 import { messagesTick, promisesTick } from './extras';
 import { achievementsTick } from './legacy';
-import { hasCandidate, SHORTLIST_SIZE } from '@/features/cabinet/utils/candidates';
+import { findHolder, hasCandidate, SHORTLIST_SIZE } from '@/features/cabinet/utils/candidates';
 import { crisisClock, governorFactor, localElections, needsApproval, needsTick, shiftGovernor, shiftNeeds, shiftRelations } from './world';
 import { courtCompany } from './economyActions';
+import { moveSecretary, removeSecretary } from './cabinetChange';
 import { pollResults } from './society';
 import { accuseSpy, afterDecision, betrayalTokens, electoralApproval, plantSpy, resolveBetrayal, societyTick, twistTokens } from './society';
 import { applyInstitutionEffects, centralBankTick, goccTick, institutionTokens, monetaryEffect, takenNames } from './institutions';
@@ -71,10 +72,7 @@ const seedOf = (s: CampaignState, extra: string) => `${s.player?.firstName}${s.p
 
 /** Finds a nominee for a post, including candidates generated after firings. */
 export function findNominee(s: CampaignState, postId: string, nomineeId: string | null): Nominee | undefined {
-  if (!nomineeId) return undefined;
-  const post = CABINET_POSTS.find((p) => p.id === postId);
-  const vpName = String(s.flags.vp_name ?? 'the Vice President');
-  return (post && resolveNominee(post, nomineeId, vpName)) ?? s.extraNominees?.[postId]?.find((n) => n.id === nomineeId);
+  return findHolder(postId, nomineeId, String(s.flags.vp_name ?? 'the Vice President'), s.extraNominees);
 }
 
 // ───────────────────────── Text tokens ─────────────────────────
@@ -99,6 +97,10 @@ export function tokens(s: CampaignState): Record<string, string> {
     vp: vpName,
     party: getParty(s.partyId)?.abbreviation ?? 'your party',
     home: REGIONS.find((r) => r.id === s.flags.home_region)?.name ?? 'your home province',
+    target: String(s.flags.target_name || 'the secretary'),
+    targetRole: String(s.flags.target_role || 'secretary'),
+    exName: String(s.flags.ex_name ?? 'a former secretary'),
+    exRole: String(s.flags.ex_role ?? 'secretary'),
     date: monthLabel(s.month),
     approval: `${Math.round(s.economy?.approval ?? 50)}%`,
     rival: String(s.flags.rival_name ?? 'the defeated candidate'),
@@ -442,7 +444,7 @@ function shiftSenate(s: CampaignState, from: Stance, to: Stance, count: number) 
   return candidates;
 }
 
-function fireCabinet(s: CampaignState, target: string): string | undefined {
+export function fireCabinet(s: CampaignState, target: string): string | undefined {
   const postId = target === 'traitor' ? s.context?.traitorPost : target === 'vp' ? (s.flags.vp_in_cabinet as string) || undefined : target;
   if (!postId) return undefined;
   const seat = s.cabinet.find((c) => c.postId === postId);
@@ -451,10 +453,14 @@ function fireCabinet(s: CampaignState, target: string): string | undefined {
   s.cabinet = s.cabinet.map((c) => (c.postId === postId ? { ...c, nomineeId: null, status: 'vacant', rejectedIds: [...c.rejectedIds, seat.nomineeId!] } : c));
   s.flags = { ...s.flags, [`fired_${postId}`]: true, [`cabinet_${postId}`]: '' };
   if (seat.nomineeId === VP_NOMINEE_ID) s.flags = { ...s.flags, vp_in_cabinet: '', vp_fired: true };
-  // New names surface for the vacated post.
+  freshNames(s, postId);
+  return name;
+}
+
+/** New names surface for a post someone has just left. */
+export function freshNames(s: CampaignState, postId: string) {
   const fresh = generateNominees(postId, seedOf(s, `${postId}:${s.month}:${s.ledger.length}`), 2, takenNames(s));
   s.extraNominees = { ...(s.extraNominees ?? {}), [postId]: [...(s.extraNominees?.[postId] ?? []), ...fresh] };
-  return name;
 }
 
 /** Puts new names forward for every vacant post whose candidates have all been rejected, so no post is stuck empty. */
@@ -645,6 +651,8 @@ export function applyEffects(s: CampaignState, fx: Effects, report: EventReport,
     const name = fireCabinet(s, fx.fireCabinet);
     if (name) report.notes.push(`${name} is out of the Cabinet.`);
   }
+  if (fx.removeSecretary) removeSecretary(s, fx.removeSecretary, report);
+  if (fx.moveSecretary) moveSecretary(s, report);
   if (fx.appointJustice) {
     const replaces = fx.appointJustice.replaces === 'random' ? String(s.flags.vacancy_justice ?? '') : fx.appointJustice.replaces;
     const name = fill(fx.appointJustice.name, tokens(s));

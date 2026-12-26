@@ -5,7 +5,7 @@ import { useUiStore } from '@/app/store/uiStore';
 import { peso } from '@/features/economy/utils/finance';
 import { Modal } from '@/shared/components/ui/Modal';
 import { NomineeCard } from './CabinetView';
-import { candidatesFor, isNewShortlist } from '../utils/candidates';
+import { candidatesFor, findHolder, isNewShortlist } from '../utils/candidates';
 import { useTutorialPending } from '@/features/extras/components/Tutorial';
 import { useDayOnePending } from '@/features/extras/components/DayOne';
 
@@ -14,7 +14,7 @@ import { useDayOnePending } from '@/features/extras/components/DayOne';
  * whenever a secretary is fired or resigns (with a fresh, randomly generated shortlist).
  */
 export function CabinetWizard() {
-  const { cabinet, flags, extraNominees, appoint, phase, chapterComplete } = useGameStore();
+  const { cabinet, flags, extraNominees, appoint, phase, chapterComplete, lastReport } = useGameStore();
   const { cabinetPutOff, cabinetWizardForced, putOffCabinet, setCabinetWizardOpen } = useUiStore();
   const vacant = CABINET_POSTS.filter((p) => {
     const seat = cabinet.find((c) => c.postId === p.id);
@@ -24,7 +24,7 @@ export function CabinetWizard() {
   const tutorial = useTutorialPending();
   const dayOne = useDayOnePending();
   // On Day One the wizard opens only from the checklist.
-  const show = phase === 'presidency' && !tutorial && !chapterComplete && !flags.game_over && (cabinetWizardForced || (!dayOne && vacant.length > 0 && cabinetPutOff !== key));
+  const show = phase === 'presidency' && !tutorial && !chapterComplete && !flags.game_over && !lastReport && (cabinetWizardForced || (!dayOne && vacant.length > 0 && cabinetPutOff !== key));
 
   // The list of posts is fixed when the pop-up opens, so filled posts can still be revisited with Back.
   const [steps, setSteps] = useState<string[]>([]);
@@ -49,7 +49,7 @@ export function CabinetWizard() {
   const seat = cabinet.find((c) => c.postId === post.id)!;
   const filled = !!seat.nomineeId;
   const result = results[post.id];
-  const holderName = filled ? candidatesFor(post, flags, extraNominees).find((n) => n.id === seat.nomineeId)?.name ?? post.nominees.find((n) => n.id === seat.nomineeId)?.name : undefined;
+  const holderName = findHolder(post.id, seat.nomineeId, String(flags.vp_name ?? 'Vice President'), extraNominees)?.name;
   const isReplacement = !!flags[`fired_${post.id}`];
   const last = index === steps.length - 1;
   const doneCount = steps.filter((id) => cabinet.find((c) => c.postId === id)?.nomineeId).length;

@@ -24,7 +24,7 @@ export function affectsOf(e: Effects): string[] {
   if (e.houseShift || e.coalition) out.add('the House');
   if (e.vote) out.add('a vote in Congress');
   if (e.law) out.add('the law');
-  if (e.fireCabinet || e.betrayal || e.spy) out.add('your Cabinet');
+  if (e.fireCabinet || e.removeSecretary || e.moveSecretary || e.betrayal || e.spy) out.add('your Cabinet');
   if (e.bank || e.governor) out.add('the central bank');
   if (e.goccCreate || e.goccAudit || e.goccReplace || e.goccBoard) out.add('state corporations');
   if (e.appointJustice) out.add('the Supreme Court');

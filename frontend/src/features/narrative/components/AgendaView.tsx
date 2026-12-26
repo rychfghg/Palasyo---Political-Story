@@ -217,6 +217,20 @@ function ReportCard({ report, onClose }: { report: EventReport; onClose: () => v
   );
 }
 
+/** The result of a decision made away from the desk, such as in the Cabinet Room. */
+export function ResultPopup() {
+  const report = useGameStore((x) => x.lastReport);
+  const month = useGameStore((x) => x.month);
+  const dismissReport = useGameStore((x) => x.dismissReport);
+  const reacting = useReactionsPending();
+  if (!report) return null;
+  return (
+    <Modal title={reacting ? 'Your advisers react' : 'What happened'} kicker={monthLabel(month)} onClose={dismissReport} className="matter-modal">
+      {reacting ? <AdviserReactions inline /> : <ReportCard report={report} onClose={dismissReport} />}
+    </Modal>
+  );
+}
+
 function MonthDone() {
   const s = useCampaign();
   const endMonth = useGameStore((x) => x.endMonth);
