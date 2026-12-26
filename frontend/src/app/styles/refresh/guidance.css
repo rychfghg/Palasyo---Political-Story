@@ -150,3 +150,16 @@ html.colorblind .diff-badge--hard { color: #f2a03d; }
   .dayone li { grid-template-columns: 32px 1fr; }
   .dayone li button { grid-column: 1 / -1; }
 }
+
+/* ─── When something breaks ─── */
+.crash { padding: 18px 20px; border-radius: 12px; border: 1px solid rgba(224, 128, 111, 0.55); background: #14181f; color: #efe6d0; font-size: 14px; line-height: 1.5; }
+.crash b { font-size: 16px; color: #fff; }
+.crash p { margin: 6px 0 12px; color: #efe6d0; }
+.crash .row { flex-wrap: wrap; gap: 8px; }
+.crash a.btn { text-decoration: none; }
+.crash .crash__note { min-height: 1.5em; margin: 8px 0 4px; color: var(--gold); }
+.crash summary { cursor: pointer; color: #c9c2b2; }
+.crash pre { max-height: 200px; overflow: auto; margin: 8px 0 0; padding: 10px; border-radius: 8px; background: #05090e; color: #c9c2b2; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+.crash--screen { width: min(620px, calc(100% - 32px)); position: relative; top: 12vh; margin: 0 auto; padding: 28px; }
+.crash--screen h1 { margin: 4px 0 8px; font-size: 34px; color: #fff; }
+.crash--popup { position: fixed; left: 50%; bottom: 16px; z-index: 70; width: min(600px, calc(100% - 32px)); transform: translateX(-50%); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); }

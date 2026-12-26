@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { useUiStore, type PanelId } from '@/app/store/uiStore';
+import { ErrorBoundary } from '@/shared/components/ui/ErrorBoundary';
 import { Icon } from '@/shared/components/ui/Icon';
 import { PartiesPanel } from '@/features/congress/components/PartiesPanel';
 import { InstitutionsPanel } from '@/features/institutions/components/InstitutionsPanel';
@@ -40,7 +41,7 @@ export function SidePanel() {
               <Icon name="close" />
             </button>
           </header>
-          <div className="sidepanel__body">{panel.render()}</div>
+          <div className="sidepanel__body"><ErrorBoundary resetKey={openPanel}>{panel.render()}</ErrorBoundary></div>
         </>
       )}
     </aside>

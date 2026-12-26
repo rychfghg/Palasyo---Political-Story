@@ -12,6 +12,7 @@ import type { EventCategory, PoliticsKey } from '@/features/narrative/types/even
 import { ChapterEnd } from './ChapterEnd';
 import { NationPulse } from './ClimatePanel';
 import { Modal } from '@/shared/components/ui/Modal';
+import { ErrorBoundary } from '@/shared/components/ui/ErrorBoundary';
 import { AdviserReactions, useReactionsPending } from '@/features/institutions/components/AdviserReactions';
 import { FrontPage, PollsCard } from './FrontPage';
 import { DraftingTable } from '@/features/extras/components/DraftingTable';
@@ -293,6 +294,7 @@ export function AgendaView() {
   const [side, setSide] = useState<SideTab | null>(null);
   const reactionsPending = useReactionsPending();
   const reviewSeen = useUiStore((u) => u.reviewSeen);
+  const setReviewSeen = useUiStore((u) => u.setReviewSeen);
 
   // Saves made before the story engine existed start with an empty queue.
   useEffect(() => {
@@ -356,15 +358,18 @@ export function AgendaView() {
         </nav>
         {side && <div className="desk__panel">
           <header className="desk__panel-head"><b>{SIDE_TABS.find((x) => x[0] === side)?.[1]}</b><button onClick={() => setSide(null)} aria-label="Close panel">✕</button></header>
+          <ErrorBoundary resetKey={side}>
           {side === 'polls' && <PollsCard />}
           {side === 'coming' && <ComingUp />}
           {side === 'climate' && <Gauges />}
           {side === 'world' && <><SocialTrends /><SituationMap /></>}
           {side === 'news' && <Headlines />}
+          </ErrorBoundary>
         </div>}
       </aside>
 
-      <FrontPage />
+      {/* Matters wait for the month summary, so closing its error notice counts as having read it. */}
+      <ErrorBoundary kind="popup" resetKey={s.month} onDismiss={() => s.monthReport && setReviewSeen(s.monthReport.month)}><FrontPage /></ErrorBoundary>
       {reading && (
         <Modal
           title={s.lastReport ? (reactionsPending ? 'Your advisers react' : 'What happened') : 'On your desk'}
@@ -372,12 +377,14 @@ export function AgendaView() {
           onClose={s.lastReport ? closeReport : () => setOpen(null)}
           className="matter-modal"
         >
-          {s.lastReport ? (reactionsPending ? <AdviserReactions inline /> : <ReportCard report={s.lastReport} onClose={closeReport} />) : <EventCard eventId={reading} />}
+          <ErrorBoundary resetKey={`${reading}${!!s.lastReport}${reactionsPending}`}>
+            {s.lastReport ? (reactionsPending ? <AdviserReactions inline /> : <ReportCard report={s.lastReport} onClose={closeReport} />) : <EventCard eventId={reading} />}
+          </ErrorBoundary>
         </Modal>
       )}
       {showVitals && (
         <Modal title="Vital signs of the nation" onClose={() => setShowVitals(false)}>
-          <NationPulse />
+          <ErrorBoundary><NationPulse /></ErrorBoundary>
           <p className="muted">Trends over the last twelve months. Green lines are moving the right way; red lines the wrong way.</p>
         </Modal>
       )}
