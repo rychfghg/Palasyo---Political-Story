@@ -127,7 +127,8 @@ export const compressedStorage = {
         /* try a smaller save */
       }
     }
-    window.dispatchEvent(new CustomEvent('palasyo-save-failed'));
+    // In tests a delayed save can run after the test file has ended, when there is no window.
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('palasyo-save-failed'));
   },
   removeItem: (key: string) => {
     try { localStorage.removeItem(key); } catch { /* storage unavailable */ }
