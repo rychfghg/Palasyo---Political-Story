@@ -3,6 +3,18 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 const MIN = 0.5;
 const MAX = 6;
 const EDGE = 34; // how far from the border an off-screen arrow sits, px
+// The map lies on a table tilted away from the viewer, seen through a camera this far away (px).
+const TILT = 34;
+const PERSPECTIVE = 1500;
+const SIN = Math.sin((TILT * Math.PI) / 180);
+const COS = Math.cos((TILT * Math.PI) / 180);
+
+/** Projects a point on the tilted table (px from the box center) to the screen. */
+function project(px: number, py: number) {
+  const z = py * SIN; // the far edge (negative y) recedes
+  const f = PERSPECTIVE / (PERSPECTIVE + z);
+  return { x: px * f, y: py * COS * f };
+}
 
 export interface PanTarget {
   id: string;
@@ -29,7 +41,16 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
   const pinch = useRef<number | null>(null);
 
   // The starting view shows the whole archipelago, top to bottom.
-  const home = (w = size.w, h = size.h) => ({ x: 0, y: 0, k: Math.min(1, (h / w) * 0.96) });
+  const home = (w = size.w, h = size.h) => {
+    // The largest zoom at which the whole tilted archipelago (its 1000×1000 square) fits on screen.
+    let k = 1.2;
+    for (; k > 0.2; k *= 0.96) {
+      const half = (w * k) / 2;
+      const top = project(-half, -half), bottom = project(half, half);
+      if (-top.y < h * 0.47 && bottom.y < h * 0.47 && bottom.x < w * 0.49) break;
+    }
+    return { x: 0, y: 0, k };
+  };
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -43,7 +64,10 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
 
   const unit = size.w / 1000;
   // Where a map point (in units) appears on screen, relative to the box's top-left corner.
-  const toScreen = (ux: number, uy: number) => ({ x: size.w / 2 + view.x + view.k * (ux - 500) * unit, y: size.h / 2 + view.y + view.k * (uy - 500) * unit });
+  const toScreen = (ux: number, uy: number) => {
+    const p = project(view.x + view.k * (ux - 500) * unit, view.y + view.k * (uy - 500) * unit);
+    return { x: size.w / 2 + p.x, y: size.h / 2 + p.y };
+  };
   const goTo = (ux: number, uy: number) => {
     setGlide(true);
     setView((v) => { const k = Math.max(v.k, 1.6); return { k, x: -k * (ux - 500) * unit, y: -k * (uy - 500) * unit }; });
@@ -72,6 +96,7 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
     <div
       ref={box}
       className="panzoom"
+      style={{ perspective: PERSPECTIVE }}
       onWheel={(e) => {
         const [cx, cy] = fromCenter(e);
         zoomAt(view.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), cx, cy);
@@ -97,7 +122,8 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
         if (!d.moved && Math.hypot(dx, dy) < 6) return;
         if (!d.moved) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
         d.moved = true;
-        setView((v) => ({ ...v, x: d.vx + dx, y: d.vy + dy }));
+        // Vertical drags move further across the tilted table.
+        setView((v) => ({ ...v, x: d.vx + dx, y: d.vy + dy / COS }));
       }}
       onPointerUp={(e) => {
         pointers.current.delete(e.pointerId);
@@ -115,7 +141,7 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
     >
       <div
         className={`panzoom__layer ${glide ? 'is-gliding' : ''} ${view.k < 1.4 ? 'is-far' : ''}`}
-        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, '--inv': 1 / view.k } as CSSProperties}
+        style={{ transform: `rotateX(${TILT}deg) translate(${view.x}px, ${view.y}px) scale(${view.k})`, '--inv': 1 / view.k, '--tilt-fix': 1 / COS } as CSSProperties}
       >
         {children}
       </div>
@@ -130,8 +156,8 @@ export function PanZoom({ children, targets = [], onTarget }: { children: ReactN
           title={`Go to: ${t.label}`}
           aria-label={`Go to: ${t.label}`}
         >
-          <i style={{ transform: `rotate(${angle}deg)` }} aria-hidden>➤</i>
-          <span aria-hidden>{t.icon ?? '❗'}</span>
+          <i style={{ transform: `rotate(${angle}deg)` }} aria-hidden><b /></i>
+          <svg viewBox="0 0 24 24" aria-hidden><path d={t.icon ?? 'M12 3v11M12 18h.01'} /></svg>
         </button>
       ))}
 

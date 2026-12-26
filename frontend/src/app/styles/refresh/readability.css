@@ -88,3 +88,21 @@
 .matter-modal .paper.event { min-height: 0 !important; }
 .matter-modal .modal__head { z-index: 10; }
 .matter-modal .modal__close { background: rgba(31, 26, 18, 0.12); color: #1f1a12; border-color: rgba(31, 26, 18, 0.25); }
+
+/* ═══ Matter pop-up fixes: side by side only when there is a list of choices ═══ */
+@media (min-width: 900px) {
+  .matter-modal .paper.event { display: block; }
+  .matter-modal .paper.event:has(> .choices) { display: grid; }
+}
+/* Cabinet scene: the seats lay out across the full width of the pop-up. */
+.matter-modal .paper.event:has(.scene) .story__body { max-width: none; }
+.matter-modal .scene__table { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.matter-modal .scene__seat { padding: 10px 8px; }
+/* Light text inside the dark seat cards (the paper's dark-ink rule must not reach them). */
+.paper .scene__seat, .paper .scene__seat b, .paper .scene__seat p, .paper .scene__seat q, .paper .scene__seat span { color: #efe6d0 !important; }
+.paper .scene__seat small, .paper .scene__seat .scene__why { color: rgba(239, 230, 208, 0.75) !important; }
+.paper .scene__seat b:first-of-type { color: #f1dfae !important; }
+/* The result card: one column, compact. */
+.matter-modal .report { display: block !important; max-width: 640px; }
+.modal.matter-modal:has(.report) { width: min(640px, 94vw) !important; }
+.matter-modal .report .row--end { justify-content: flex-end; }

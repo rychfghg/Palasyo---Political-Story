@@ -110,7 +110,7 @@ export interface MapMarker {
   order: number;
   /** Shown inside the pin (defaults to "!"). */
   mark?: string;
-  /** Draws a map-pin marker with this symbol instead of a round dot. */
+  /** Draws a map-pin marker with this line icon (an SVG path on a 24×24 grid) instead of a round dot. */
   icon?: string;
 }
 
@@ -214,7 +214,7 @@ export function ArchipelagoMap({ focus = 'all', highlight = null, showLabels = t
                     <ellipse className="map-pin__shadow" rx="9" ry="3" />
                     <path className="map-pin__body" d="M0 0 C -4 -7 -11 -12 -11 -21 A 11 11 0 1 1 11 -21 C 11 -12 4 -7 0 0 Z" style={{ fill: m.color }} />
                     <circle className="map-pin__face" cy="-21" r="8" />
-                    <text className="map-pin__icon" y="-17.5">{m.icon}</text>
+                    <path className="map-pin__icon" d={m.icon} transform="translate(-6 -27) scale(0.5)" style={{ stroke: m.color }} />
                   </g>
                 ) : (<>
                 <circle r="32" className="issue-pin__pulse" style={{ stroke: m.color }} />

@@ -58,10 +58,24 @@ const PLACES: [RegExp, () => { x: number; y: number }][] = [
   [/Visara/i, () => at('sugbu')],
 ];
 
-/** The symbol inside each matter's pin. */
+/** The symbol inside each matter's pin: simple line drawings on a 24×24 grid. */
 export const CATEGORY_ICON: Partial<Record<EventCategory, string>> = {
-  family: '🏠', congress: '📜', cabinet: '👥', address: '🎙️', crisis: '🔥', calamity: '🌀', media: '📰', scandal: '💰', diplomacy: '🌏', court: '⚖️', economy: '📈', society: '✊', election: '🗳️', chapter: '⭐',
+  congress: 'M3 21h18M4 10h16M12 3 4 8h16zM6 10v9M10 10v9M14 10v9M18 10v9',
+  court: 'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',
+  calamity: 'M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8',
+  crisis: 'M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 3-3 4-4 4 0-3-1-5-3-7 0 5-5 7-5 12 0 4 3 7 9 7z',
+  media: 'M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h5',
+  scandal: 'M12 3 2 21h20zM12 10v5M12 18h.01',
+  society: 'M3 11v3l12 5V6L3 11zM15 9a4 4 0 0 1 0 6M6 15l1 5h3l-1-4',
+  diplomacy: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  economy: 'M3 3v18h18M7 15l4-4 3 3 5-6',
+  family: 'M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6',
+  cabinet: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M17 11a3 3 0 1 0 0-6M21 20a6 6 0 0 0-4-5.6',
+  election: 'M4 10h16v10H4zM9 15l2 2 4-4M8 10V4h8v6',
+  address: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+  chapter: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z',
 };
+const ICON_DEFAULT = 'M12 3v11M12 18h.01';
 
 /** When the text names no place, the kind of matter decides which building it belongs to. */
 const BY_CATEGORY: Partial<Record<EventCategory, string>> = {
@@ -86,6 +100,6 @@ export function deskMarkers(s: CampaignState, title: (id: string) => string, col
       const n = (seen[key] = (seen[key] ?? -1) + 1);
       // Pins sit just above the building so its name stays readable; extras line up beside the first.
       const side = n === 0 ? 0 : (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 15;
-      return { id, x: p.x + side, y: p.y - 8, label: title(id), color: colors[ev.category], order: i, icon: CATEGORY_ICON[ev.category] ?? '❗' };
+      return { id, x: p.x + side, y: p.y - 8, label: title(id), color: colors[ev.category], order: i, icon: CATEGORY_ICON[ev.category] ?? ICON_DEFAULT };
     });
 }
