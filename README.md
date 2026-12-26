@@ -231,6 +231,8 @@ quick('my_event', [10, 20], 'economy', 'Title', 'Location', 'What happens. {sec:
 - Common effects: `stats`, `spend`, `income`, `taxRate`, `debt`, `law`, `vote`, `asset` (income-earning investment), `need` (roads, schools…), `relations`, `flags`, `schedule`.
 - Register new event arrays in `frontend/src/data/story/index.ts`.
 
+**Presidential actions** (the *Take action* menu) go in `frontend/src/data/story/actions/index.ts`. They are written like events, plus an `action` part: its group, political capital, waiting time in months, and what must be true first (`needs`, with the reason to show the player).
+
 ---
 
 ## Scripts

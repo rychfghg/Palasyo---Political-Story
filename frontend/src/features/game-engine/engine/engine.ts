@@ -821,11 +821,12 @@ export function resolveChoice(s: CampaignState, eventId: string, choiceId: strin
   if (s.context?.traitorPost && !s.flags.traitor_post && eventId === 'cabinet_leak') s.flags = { ...s.flags, traitor_post: s.context.traitorPost };
   // A drafted bill carries the details the President chose at the drafting table.
   const fx = e.draft && s.context?.draftFx ? s.context.draftFx : c.effects;
-  applyEffects(s, fx, report, seedOf(s, `${eventId}:${choiceId}`));
+  applyEffects(s, fx, report, seedOf(s, `${eventId}:${choiceId}${e.action ? `:${s.month}` : ''}`));
   afterDecision(s, eventId, choiceId, report.headline);
   report.deltas = diff(before, s);
   if (report.headline) s.news = [{ month: s.month, headline: report.headline }, ...s.news].slice(0, 60);
-  s.resolved = { ...s.resolved, [eventId]: choiceId };
+  // Actions can be taken again, so they are not marked as settled.
+  if (!e.action) s.resolved = { ...s.resolved, [eventId]: choiceId };
   s.queue = s.queue.filter((id) => id !== eventId);
   s.scheduled = s.scheduled.filter((x) => x.event !== eventId);
   s.lastReport = report;
