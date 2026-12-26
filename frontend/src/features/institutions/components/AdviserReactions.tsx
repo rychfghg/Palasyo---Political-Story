@@ -64,7 +64,13 @@ export function AdviserReactions({ inline = false }: { inline?: boolean }) {
       </div>
     </>
   );
-  if (inline) return <div className="reactions-inline">{body}</div>;
+  if (inline)
+    return (
+      <div className="reactions-inline">
+        <h2 className="reactions-inline__title">Your advisers react</h2>
+        {body}
+      </div>
+    );
   return (
     <Modal title="Ang Reaksyon ng mga Tagapayo" kicker="Your advisers react" onClose={() => setSeen(key)} className="reactions-modal">
       {body}

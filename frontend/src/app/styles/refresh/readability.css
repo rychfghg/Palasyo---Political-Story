@@ -92,7 +92,10 @@
 /* ═══ Matter pop-up fixes: side by side only when there is a list of choices ═══ */
 @media (min-width: 900px) {
   .matter-modal .paper.event { display: block; }
-  .matter-modal .paper.event:has(> .choices) { display: grid; }
+  /* The last row takes the spare height, so long choices never push the title and story apart. */
+  .matter-modal .paper.event:has(> .choices) { display: grid; grid-template-rows: repeat(7, auto) 1fr; row-gap: 0; padding-right: 54px; }
+  .matter-modal .paper.event:has(> .choices) > :not(.choices) { margin-bottom: 10px; }
+  .matter-modal .paper.event > .choices { grid-row: 1 / -1; }
 }
 /* Cabinet scene: the seats lay out across the full width of the pop-up. */
 .matter-modal .paper.event:has(.scene) .story__body { max-width: none; }
@@ -109,3 +112,10 @@
 .matter-modal .report .event__head { flex-direction: column; align-items: flex-start; gap: 10px; }
 .matter-modal .report .row--end { margin-top: auto; padding-top: 8px; }
 .matter-modal .report .row--end .btn { width: 100%; justify-content: center; text-align: center; }
+
+/* Advisers reacting inside the matter pop-up: room around the cards, and a close button that shows on dark. */
+.reactions-inline { padding: 18px 22px 16px; }
+.reactions-inline__title { margin: 0 44px 14px 0; font-size: 22px; color: var(--gold); }
+.modal.matter-modal:has(.reactions-inline) .modal__close { color: #f4ecd8; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.3); }
+.reactions-inline .adviser-row { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); }
+.modal.matter-modal { scrollbar-width: thin; scrollbar-color: #9c7a2c transparent; }
