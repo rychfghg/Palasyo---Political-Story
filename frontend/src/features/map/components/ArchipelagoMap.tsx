@@ -189,10 +189,13 @@ export function ArchipelagoMap({ focus = 'all', highlight = null, showLabels = t
             ))}
 
             {landmarks.map((l) => (
-              <g key={l.id} transform={`translate(${l.x} ${l.y})`} className="landmark">
-                <circle r="7" className="landmark__base" />
-                <text y="3.5" className="landmark__icon">{l.icon}</text>
-                <text y="16" className="landmark__name">{l.name}</text>
+              // The outer group holds the place; the inner one is scaled by CSS, which would replace a transform set here.
+              <g key={l.id} transform={`translate(${l.x} ${l.y})`}>
+                <g className="landmark">
+                  <circle r="7" className="landmark__base" />
+                  <text y="3.5" className="landmark__icon">{l.icon}</text>
+                  <text y="16" className="landmark__name">{l.name}</text>
+                </g>
               </g>
             ))}
 
