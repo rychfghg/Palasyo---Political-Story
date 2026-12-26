@@ -102,7 +102,10 @@
 .paper .scene__seat, .paper .scene__seat b, .paper .scene__seat p, .paper .scene__seat q, .paper .scene__seat span { color: #efe6d0 !important; }
 .paper .scene__seat small, .paper .scene__seat .scene__why { color: rgba(239, 230, 208, 0.75) !important; }
 .paper .scene__seat b:first-of-type { color: #f1dfae !important; }
-/* The result card: one column, compact. */
-.matter-modal .report { display: block !important; max-width: 640px; }
-.modal.matter-modal:has(.report) { width: min(640px, 94vw) !important; }
-.matter-modal .report .row--end { justify-content: flex-end; }
+/* The result card: a tall, vertical card. One column, with Continue across the bottom. */
+.modal.matter-modal:has(.report) { width: min(440px, 94vw) !important; max-height: min(86vh, 760px); display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: #9c7a2c #e8dab8; }
+.matter-modal .paper.report { display: flex; flex-direction: column; align-items: stretch; gap: 14px; flex: 1 0 auto; min-height: min(480px, 70vh) !important; padding: 24px 26px 22px; }
+.matter-modal .report > * { margin: 0; }
+.matter-modal .report .event__head { flex-direction: column; align-items: flex-start; gap: 10px; }
+.matter-modal .report .row--end { margin-top: auto; padding-top: 8px; }
+.matter-modal .report .row--end .btn { width: 100%; justify-content: center; text-align: center; }
