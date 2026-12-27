@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useGameStore, fullName } from '@/features/game-engine/store/gameStore';
 import { useUiStore } from '@/app/store/uiStore';
 import { getParty } from '@/data/world/parties';
 import { TIMELINE } from '@/shared/constants/world';
+import { prefersReducedMotion, subscribeToReducedMotion } from '@/shared/utils/prefs';
 import { computeElection, type Candidate } from '../utils/election';
 
 const COUNT_DURATION_MS = 5000;
@@ -38,7 +39,9 @@ export function ElectionScreen() {
   const navigate = useNavigate();
   const { player, partyId, traits, tags, setPhase, setFlag, initPresidency } = useGameStore();
   const setMap = useUiStore((s) => s.setMap);
-  const [progress, setProgress] = useState(0);
+  const reduceMotion = useSyncExternalStore(subscribeToReducedMotion, prefersReducedMotion);
+  const [countProgress, setCountProgress] = useState(0);
+  const progress = reduceMotion ? 1 : countProgress;
 
   const result = useMemo(
     () => (player && partyId ? computeElection(fullName(player), partyId, traits, tags) : null),
@@ -48,16 +51,21 @@ export function ElectionScreen() {
   useEffect(() => setMap('all'), [setMap]);
 
   useEffect(() => {
+    if (reduceMotion) {
+      setCountProgress(1);
+      return;
+    }
+
     let raf = 0;
     const start = performance.now();
     const tick = (t: number) => {
       const p = Math.min(1, (t - start) / COUNT_DURATION_MS);
-      setProgress(1 - Math.pow(1 - p, 3));
+      setCountProgress((previous) => Math.max(previous, 1 - Math.pow(1 - p, 3)));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [reduceMotion]);
 
   if (!player || !result) return <Navigate to="/" replace />;
 

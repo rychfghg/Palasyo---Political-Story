@@ -12,7 +12,11 @@ export function SettingsPanel() {
   const { player, lastSavedAt, resetGame } = useGameStore();
   const closePanel = useUiStore((s) => s.closePanel);
   const [confirming, setConfirming] = useState(false);
-  const [prefs, setPrefs] = useState({ 'large-text': getPref('large-text'), colorblind: getPref('colorblind') });
+  const [prefs, setPrefs] = useState({
+    'large-text': getPref('large-text'),
+    colorblind: getPref('colorblind'),
+    'reduce-motion': getPref('reduce-motion'),
+  });
   const toggle = (p: Pref) => {
     setPref(p, !prefs[p]);
     setPrefs({ ...prefs, [p]: !prefs[p] });
@@ -39,6 +43,8 @@ export function SettingsPanel() {
         <h4>Display &amp; accessibility</h4>
         <label className="pref-toggle"><input type="checkbox" checked={prefs['large-text']} onChange={() => toggle('large-text')} /> Larger text</label>
         <label className="pref-toggle"><input type="checkbox" checked={prefs.colorblind} onChange={() => toggle('colorblind')} /> Colorblind-safe colors (blue for good, orange for bad)</label>
+        <label className="pref-toggle"><input type="checkbox" checked={prefs['reduce-motion']} onChange={() => toggle('reduce-motion')} aria-describedby="reduce-motion-help" /> Reduce motion</label>
+        <p className="muted" id="reduce-motion-help">The game also reduces motion when your device requests it.</p>
         <p className="muted">Tip: press 1–4 to pick a choice on the Agenda.</p>
       </section>
       <section className="card">
