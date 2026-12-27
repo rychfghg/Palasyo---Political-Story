@@ -65,6 +65,7 @@
 .situation__storm { position: absolute; top: 20%; left: 110%; width: auto !important; height: auto !important; font-size: 46px; animation: storm-cross 9s linear infinite, storm-spin 2s linear infinite; filter: drop-shadow(0 0 10px rgba(143, 195, 232, 0.8)); }
 @keyframes storm-cross { from { left: 105%; top: 15%; } to { left: -20%; top: 55%; } }
 @keyframes storm-spin { to { rotate: -360deg; } }
+.reduce-motion .situation__storm { left: 50%; }
 .situation__pulse { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 40% 30%, rgba(224, 128, 111, 0.25), transparent 30%); animation: crisis-breathe 2.4s ease-in-out infinite; }
 .situation__legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 11px; opacity: 0.8; }
 .situation__legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
